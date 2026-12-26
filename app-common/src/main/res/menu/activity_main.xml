@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/bluetooth_esim"
+        android:icon="@drawable/ic_bluetooth"
+        android:title="@string/bluetooth_esim"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/download_profile"
+        android:icon="@drawable/ic_add"
+        android:title="@string/profile_download"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/reload"
+        android:icon="@drawable/ic_refresh_white"
+        android:title="@string/profile_reload_slots"
+        app:showAsAction="always" />
+
+</menu>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="esim_green">#17B26A</color>
+    <color name="esim_green_dark">#0E8A4D</color>
+    <color name="esim_bg">#F4F7F5</color>
+    <color name="esim_text">#1A2B22</color>
+    <color name="esim_gray">#8A938E</color>
+    <color name="esim_orange">#E8890C</color>
+    <color name="esim_red">#D64545</color>
+</resources>
