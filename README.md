@@ -14,7 +14,7 @@ An Android eSIM manager based on OpenEUICC / EasyEUICC, supporting removable eUI
 
 ## 说明 / Notes
 
-- **蓝牙兼容性说明**：当前版本（v1.0.1）蓝牙管理功能**仅测试了 beSIM 读卡器，其它品牌暂无测试**。
+- **蓝牙兼容性说明**：当前版本（v1.0.1）蓝牙管理功能**仅测试了 beSIM 读卡器，其它品牌暂未测试**。
 - **Bluetooth Compatibility**: In the current version (v1.0.1), the Bluetooth management feature has **only been tested with the beSIM card reader; other brands have not been tested yet**.
 
 ## 下载安装 / Download
