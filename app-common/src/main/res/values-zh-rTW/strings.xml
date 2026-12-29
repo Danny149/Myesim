@@ -276,6 +276,7 @@
     <string name="wd_pair_channel">無線偵錯配對</string>
     <string name="wd_pair_code_label">6 位配對碼</string>
     <string name="wd_enter_pair_code">輸入配對碼</string>
+    <string name="wd_pair_code_submit">配對</string>
     <string name="wd_pair_notification_title">Myesim 無線偵錯配對</string>
     <string name="wd_pair_notification_text">點這裡輸入無線偵錯的 6 位配對碼</string>
     <string name="wd_connecting_host">正在連線 %1$s:%2$d …</string>
