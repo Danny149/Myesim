@@ -75,13 +75,8 @@ class WirelessDebugActivity : AppCompatActivity() {
 
     private val codeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            val remote = intent?.let { RemoteInput.getResultsFromIntent(it) }
-                ?.getCharSequence(KEY_CODE)?.toString()?.trim()
-            // Also accept a plain extra sent by WirelessDebugPairCodeActivity, which is
-            // opened from the always-visible "输入配对码" control in the notification.
-            val code = remote?.takeIf { it.isNotEmpty() }
-                ?: intent?.getStringExtra(KEY_CODE)?.trim()?.takeIf { it.isNotEmpty() }
-                ?: return
+            val code = intent?.let { RemoteInput.getResultsFromIntent(it) }
+                ?.getCharSequence(KEY_CODE)?.toString()?.trim() ?: return
             pairAndConnect(pairingPort.get(), code)
         }
     }
@@ -282,40 +277,23 @@ class WirelessDebugActivity : AppCompatActivity() {
                 NotificationChannel(CHANNEL_ID, getString(R.string.wd_pair_channel), NotificationManager.IMPORTANCE_HIGH)
             )
         }
-        // Standard notification actions (including RemoteInput reply actions) are only
-        // shown after the notification is expanded. Use custom collapsed/expanded views
-        // whose content itself contains a visible "输入配对码" control, so the entry is
-        // available as soon as the shade is pulled down. Tapping it opens a small input
-        // dialog (WirelessDebugPairCodeActivity) that submits the code back into the
-        // existing ACTION_CODE pairing flow.
-        val openInput = Intent(this, WirelessDebugPairCodeActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val openInputPending = PendingIntent.getActivity(
-            this, 1, openInput, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val remoteInput = RemoteInput.Builder(KEY_CODE).setLabel(getString(R.string.wd_pair_code_label)).build()
+        val intent = Intent(ACTION_CODE).setPackage(packageName)
+        val pending = PendingIntent.getBroadcast(
+            this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
         )
-        fun pairingViews(layout: Int) = android.widget.RemoteViews(packageName, layout).apply {
-            setOnClickPendingIntent(R.id.wd_pair_notification_button, openInputPending)
-            setOnClickPendingIntent(layoutRootId(layout), openInputPending)
-        }
-        val collapsed = pairingViews(R.layout.notification_wireless_pairing_collapsed)
-        val expanded = pairingViews(R.layout.notification_wireless_pairing_expanded)
+        val action = NotificationCompat.Action.Builder(
+            android.R.drawable.ic_dialog_info, getString(R.string.wd_enter_pair_code), pending
+        ).addRemoteInput(remoteInput).build()
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
             .setContentTitle(getString(R.string.wd_pair_notification_title))
             .setContentText(getString(R.string.wd_pair_notification_text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-            .setCustomContentView(collapsed)
-            .setCustomBigContentView(expanded)
-            .setCustomHeadsUpContentView(collapsed)
-            .setContentIntent(openInputPending)
+            .addAction(action)
             .build()
         manager.notify(NOTIFICATION_ID, notification)
     }
-
-    private fun layoutRootId(layout: Int): Int =
-        if (layout == R.layout.notification_wireless_pairing_collapsed) R.id.wd_pair_notification_collapsed_root
-        else R.id.wd_pair_notification_expanded_root
 
     private fun connectByAddress(host: String, port: Int) {
         progress.visibility = android.view.View.VISIBLE
@@ -411,8 +389,8 @@ class WirelessDebugActivity : AppCompatActivity() {
         const val KEY_USER_DISCONNECTED = "user_disconnected"
         private const val CHANNEL_ID = "wireless_debug_pairing"
         private const val NOTIFICATION_ID = 4711
-        internal const val ACTION_CODE = "im.angry.easyeuicc.WIRELESS_DEBUG_CODE"
-        internal const val KEY_CODE = "pairing_code"
+        private const val ACTION_CODE = "im.angry.easyeuicc.WIRELESS_DEBUG_CODE"
+        private const val KEY_CODE = "pairing_code"
 
     }
 }

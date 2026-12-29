@@ -303,7 +303,6 @@
     <string name="wd_pair_channel">无线调试配对</string>
     <string name="wd_pair_code_label">6 位配对码</string>
     <string name="wd_enter_pair_code">输入配对码</string>
-    <string name="wd_pair_code_submit">配对</string>
     <string name="wd_pair_notification_title">Myesim 无线调试配对</string>
     <string name="wd_pair_notification_text">点这里输入无线调试的 6 位配对码</string>
     <string name="wd_connecting_host">正在连接 %1$s:%2$d …</string>

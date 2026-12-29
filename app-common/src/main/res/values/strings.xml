@@ -345,7 +345,6 @@ Make sure the card is inserted and the device is nearby, then try again</string>
     <string name="wd_pair_channel">Wireless debugging pairing</string>
     <string name="wd_pair_code_label">6-digit pairing code</string>
     <string name="wd_enter_pair_code">Enter pairing code</string>
-    <string name="wd_pair_code_submit">Pair</string>
     <string name="wd_pair_notification_title">Myesim wireless debugging pairing</string>
     <string name="wd_pair_notification_text">Tap here to enter the 6-digit wireless debugging pairing code</string>
     <string name="wd_connecting_host">Connecting to %1$s:%2$d…</string>

@@ -282,7 +282,6 @@ Bluetooth eSIM とカードリーダーをスキャンしています…</string
     <string name="wd_pair_channel">ワイヤレスデバッグのペア設定</string>
     <string name="wd_pair_code_label">6桁のペア設定コード</string>
     <string name="wd_enter_pair_code">ペア設定コードを入力</string>
-    <string name="wd_pair_code_submit">ペア設定</string>
     <string name="wd_pair_notification_title">Myesim ワイヤレスデバッグのペア設定</string>
     <string name="wd_pair_notification_text">ここをタップしてワイヤレスデバッグの6桁のペア設定コードを入力</string>
     <string name="wd_connecting_host">%1$s:%2$d に接続しています…</string>

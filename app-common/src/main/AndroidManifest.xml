@@ -27,14 +27,6 @@
             android:label="@string/pref_wireless_debug" />
 
         <activity
-            android:name="im.angry.openeuicc.ui.WirelessDebugPairCodeActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:label="@string/wd_enter_pair_code"
-            android:theme="@style/Theme.App.DeepLinkTransparent"
-            android:windowSoftInputMode="stateVisible" />
-
-        <activity
             android:name="im.angry.openeuicc.ui.SettingsActivity"
             android:label="@string/pref_settings" />
 
