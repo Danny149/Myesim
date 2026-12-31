@@ -21,6 +21,37 @@ class DynamicModeTabLayout @JvmOverloads constructor(
         }
     }
 
+    private var channelIndicator: ChannelIndicatorDrawable? = null
+
+    // Material treats Color.TRANSPARENT as "clear tint", which exposes the white
+    // Material 3 indicator drawable. Control drawing directly instead.
+    fun setIndicatorVisible(visible: Boolean) {
+        if (channelIndicator == null) {
+            val original = tabSelectedIndicator ?: return
+            val initialBounds = android.graphics.Rect(original.bounds)
+            val wrapper = ChannelIndicatorDrawable(original)
+            wrapper.bounds = initialBounds
+            setSelectedTabIndicator(wrapper)
+            channelIndicator = wrapper
+        }
+        channelIndicator?.let {
+            if (it.indicatorVisible != visible) {
+                it.indicatorVisible = visible
+                getChildAt(0)?.invalidate()
+                invalidate()
+            }
+        }
+    }
+
+    private class ChannelIndicatorDrawable(drawable: android.graphics.drawable.Drawable) :
+        android.graphics.drawable.DrawableWrapper(drawable) {
+        var indicatorVisible = true
+
+        override fun draw(canvas: android.graphics.Canvas) {
+            if (indicatorVisible) super.draw(canvas)
+        }
+    }
+
     private fun updateModeIfNecessary() {
         if (width <= 0 || tabCount == 0) return
 

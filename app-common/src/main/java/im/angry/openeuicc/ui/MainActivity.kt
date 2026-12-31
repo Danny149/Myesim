@@ -179,7 +179,7 @@ open class MainActivity : BaseEuiccAccessActivity(), OpenEuiccContextMarker {
                 if (viewPager.currentItem != pageIndex) {
                     viewPager.setCurrentItem(pageIndex, true)
                 }
-                updateBleIndicator()
+                syncTabSelection()
             }
             override fun onTabUnselected(tab: TabLayout.Tab) {}
             override fun onTabReselected(tab: TabLayout.Tab) {
@@ -188,6 +188,7 @@ open class MainActivity : BaseEuiccAccessActivity(), OpenEuiccContextMarker {
                 if (viewPager.currentItem != pageIndex) {
                     viewPager.setCurrentItem(pageIndex, false)
                 }
+                syncTabSelection()
             }
         })
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
@@ -235,7 +236,7 @@ open class MainActivity : BaseEuiccAccessActivity(), OpenEuiccContextMarker {
             }
             refresh()
         } else {
-            updateBleIndicator()
+            syncTabSelection()
         }
         lastBleConnected = bleConnected
     }
@@ -267,6 +268,11 @@ open class MainActivity : BaseEuiccAccessActivity(), OpenEuiccContextMarker {
         menu.findItem(R.id.bluetooth_esim)?.setIcon(
             if (bleConnected) R.drawable.ic_bluetooth_connected else R.drawable.ic_bluetooth
         )
+        if (::viewPager.isInitialized && ::tabs.isInitialized) {
+            tabs.post {
+                if (!isDestroyed) syncTabSelection()
+            }
+        }
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -283,7 +289,7 @@ open class MainActivity : BaseEuiccAccessActivity(), OpenEuiccContextMarker {
                 val bleIndex = pages.indexOfFirst { it.logicalSlotId == EuiccChannelManager.BLE_CHANNEL_ID }
                 if (bleConnected && bleIndex >= 0 && viewPager.currentItem != bleIndex) {
                     viewPager.setCurrentItem(bleIndex, true)
-                    updateBleIndicator()
+                    syncTabSelection()
                 } else {
                     startActivity(Intent(this, BluetoothActivity::class.java))
                 }
@@ -501,16 +507,14 @@ open class MainActivity : BaseEuiccAccessActivity(), OpenEuiccContextMarker {
         syncTabSelection()
     }
 
+    // Follow the page actually displayed, regardless of which other channels are connected.
     private fun syncTabSelection() {
         val current = pages.getOrNull(viewPager.currentItem)
-        val bleSelected = current?.logicalSlotId == EuiccChannelManager.BLE_CHANNEL_ID &&
-            im.angry.openeuicc.core.ExternalChannels.isBleConnected()
+        val bleSelected = current?.logicalSlotId == EuiccChannelManager.BLE_CHANNEL_ID
         if (bleSelected) {
-            tabs.setSelectedTabIndicatorColor(android.graphics.Color.TRANSPARENT)
             val dim = android.graphics.Color.parseColor("#BFE8D2")
             tabs.setTabTextColors(dim, dim)
         } else {
-            tabs.setSelectedTabIndicatorColor(android.graphics.Color.WHITE)
             tabs.setTabTextColors(
                 android.graphics.Color.parseColor("#BFE8D2"),
                 android.graphics.Color.WHITE,
@@ -525,16 +529,26 @@ open class MainActivity : BaseEuiccAccessActivity(), OpenEuiccContextMarker {
                 }
             }
         }
+        tabs.setSelectedTabIndicatorColor(android.graphics.Color.WHITE)
+        (tabs as im.angry.openeuicc.ui.widget.DynamicModeTabLayout).setIndicatorVisible(!bleSelected)
         updateBleIndicator()
     }
 
     private fun updateBleIndicator() {
+        val selected = pages.getOrNull(viewPager.currentItem)?.logicalSlotId == EuiccChannelManager.BLE_CHANNEL_ID
         val toolbar = findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar) ?: return
         val parent = toolbar.parent as? android.view.ViewGroup ?: return
-        val itemView = toolbar.findViewById<View>(R.id.bluetooth_esim) ?: return
-        val bleIndex = pages.indexOfFirst { it.logicalSlotId == EuiccChannelManager.BLE_CHANNEL_ID }
-        val selected = bleIndex >= 0 && viewPager.currentItem == bleIndex &&
-            im.angry.openeuicc.core.ExternalChannels.isBleConnected()
+        val itemView = toolbar.findViewById<View>(R.id.bluetooth_esim)
+        if (itemView == null) {
+            bleUnderline?.visibility = View.GONE
+            if (selected) toolbar.post {
+                if (!isDestroyed && pages.getOrNull(viewPager.currentItem)?.logicalSlotId == EuiccChannelManager.BLE_CHANNEL_ID &&
+                    toolbar.findViewById<View>(R.id.bluetooth_esim) != null) {
+                    updateBleIndicator()
+                }
+            }
+            return
+        }
         val density = resources.displayMetrics.density
         val indicatorHeightPx = (3 * density).toInt().coerceAtLeast(3)
         val indicatorWidthPx = (28 * density).toInt()
